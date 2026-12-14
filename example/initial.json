@@ -1,0 +1,19 @@
+{
+  "owners": {
+    "shop": ["shop.test", "checkout.test"],
+    "ride": ["go.test"],
+    "bank": ["bank.test"]
+  },
+  "protected": ["static.test", "control.test", "evil.test"],
+  "baseline": ["api.shop.test", "ride.go.test", "login.bank.test", "assets.static.test", "status.control.test", "api.shop.test.evil.test"],
+  "cells": [["desktop", "loopback"]],
+  "runs": 2,
+  "cases": [
+    ["shop", "catalog", "api.shop.test", "direct"],
+    ["shop", "media", "assets.static.test", "tunnel"],
+    ["ride", "quote", "ride.go.test", "direct"],
+    ["bank", "signin", "login.bank.test", "direct"],
+    ["control", "exit", "status.control.test", "tunnel"],
+    ["control", "boundary", "api.shop.test.evil.test", "tunnel"]
+  ]
+}

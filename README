@@ -1,0 +1,44 @@
+Проверка split routing на Xray 26.11.9. Python 3.11+, curl 8, openssl 3, make.
+На macOS с Homebrew:
+export PATH="$(brew --prefix openssl@3)/bin:$(brew --prefix curl)/bin:$PATH"
+
+make test
+make demo
+bash ops/check.sh
+
+Первый запуск demo берёт Xray из релиза XTLS, сверяет SHA-256. После загрузки
+весь обмен идёт по loopback. Нужны свободные локальные TCP-порты. Без root.
+Прогон сохраняется в .run/<номер>/. demo заканчивается откатом к исходной ошибке.
+ops/check.sh прогоняет те же этапы через CLI с временной БД.
+
+В исходном списке нет pay.checkout.test. Имя появляется в example/sample.har.
+В импорте остаются только имя, статус и идентификаторы тестового прогона.
+HAR не доказывает маршрут. Для .test стенд открывает HTTPS через SOCKS5h,
+имя доходит до Xray. Прямой выход и выход через второй процесс VLESS привязаны
+к разным локальным HTTPS-серверам. Сверяем одноразовую метку запроса на приёме.
+Для оплаты на втором выходе приложение отвечает 403. Это модель сбоя.
+Сетевое соединение реальное. VLESS без внешнего TLS используется только на lo.
+
+Два прогона, в каждом семь запросов. До исправления две ошибки, два запроса
+без утверждённого маршрута. После исправления ноль по обоим счётчикам.
+Новая ревизия добавляет full:pay.checkout.test и тест оплаты. Общий CDN,
+контрольный домен и похожее имя должны остаться в тоннеле.
+Неполный прогон блокирует promote. Откат проверяется повторным трафиком.
+
+С чистой БД вручную, команды из корня:
+
+python3 watch.py init example/initial.json example/before.json --actor ops
+python3 watch.py har example/sample.har --service shop --run web1 > web.ndjson
+python3 watch.py scan web.ndjson
+python3 watch.py probe before.ndjson --observations web.ndjson --metrics split.prom
+python3 watch.py scan before.ndjson
+python3 watch.py stage example/contract.json example/after.json --actor ops --generation 1 --percent 5
+python3 watch.py export --node test42
+python3 watch.py probe batch.ndjson --canary
+python3 watch.py promote batch.ndjson --actor ops --generation 2
+python3 watch.py status
+python3 watch.py rollback --actor ops --generation 3 --target 1
+
+Первый probe возвращает 1 по замыслу. Ошибка ввода или транспорта даёт 2.
+state.db содержит журнал и сборки. --db задаётся до подкоманды.
+Подробности для панели, тестовых устройств и мониторинга в INTEGRATION.

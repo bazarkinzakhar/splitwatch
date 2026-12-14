@@ -1,0 +1,19 @@
+groups:
+  - name: splitwatch
+    rules:
+      - alert: SplitWrongExit
+        expr: splitwatch_wrong_exit > 0
+        for: 1m
+        labels: {severity: warning}
+      - alert: SplitScenarioFailed
+        expr: splitwatch_scenario_failures > 0
+        for: 1m
+        labels: {severity: warning}
+      - alert: SplitProbeMissing
+        expr: time() - splitwatch_last_run_timestamp_seconds > 180 or absent(splitwatch_last_run_timestamp_seconds)
+        for: 1m
+        labels: {severity: warning}
+      - alert: SplitNewHost
+        expr: splitwatch_unclassified > 0
+        for: 1m
+        labels: {severity: info}

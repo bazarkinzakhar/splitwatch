@@ -1,0 +1,14 @@
+__pycache__/
+.venv/
+.ruff_cache/
+.bin/
+.run/
+*.key
+*.pem
+*.prom
+.DS_Store
+.idea/
+*.db*
+*.har
+!example/sample.har
+*.ndjson

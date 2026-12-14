@@ -1,0 +1,6 @@
+[
+  ["shop", "full:api.shop.test"],
+  ["shop", "full:pay.checkout.test"],
+  ["ride", "domain:ride.go.test"],
+  ["bank", "full:login.bank.test"]
+]
